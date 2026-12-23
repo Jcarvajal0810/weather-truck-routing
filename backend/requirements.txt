@@ -1,0 +1,7 @@
+Django==5.2.20
+django-cors-headers==4.9.0
+djangorestframework==3.18.3
+drf-spectacular==0.30.0
+gunicorn==27.0.1
+httpx==0.29.0
+tzfpy==2.2.0
