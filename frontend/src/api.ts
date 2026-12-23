@@ -95,8 +95,8 @@ export class ApiError extends Error {
   }
 }
 
-/** In production the API answers on the same domain, under /api. */
-const BASE: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8000' : '')
+/** The API answers under /api on the same origin; Vite proxies it to Django in local dev. */
+const BASE: string = import.meta.env.VITE_API_URL ?? ''
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
