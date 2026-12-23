@@ -40,8 +40,9 @@ if TRIPS_PROVIDER == "live" and not TOMTOM_API_KEY:
 SECRET_KEY = os.environ.get("SECRET_KEY") or get_random_secret_key()
 
 ALLOWED_HOSTS = _list("ALLOWED_HOSTS", "localhost,127.0.0.1")
-if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
-    ALLOWED_HOSTS.append(render_host)
+if os.environ.get("VERCEL"):
+    # Every deployment gets its own subdomain. No response is built from the host name.
+    ALLOWED_HOSTS.append(".vercel.app")
 CORS_ALLOWED_ORIGINS = _list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
 CORS_EXPOSE_HEADERS = ["X-Request-Id"]
 
@@ -62,7 +63,12 @@ TIME_ZONE = "UTC"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10_000
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = not DEBUG and os.environ.get("SSL_REDIRECT", "true").lower() == "true"
+# Vercel already redirects to HTTPS before a request gets here.
+SECURE_SSL_REDIRECT = (
+    not DEBUG
+    and not os.environ.get("VERCEL")
+    and os.environ.get("SSL_REDIRECT", "true").lower() == "true"
+)
 SECURE_REDIRECT_EXEMPT = [r"^api/health$"]
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31_536_000
 

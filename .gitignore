@@ -6,3 +6,7 @@ __pycache__/
 .mypy_cache/
 node_modules/
 dist/
+.vercel/
+*.egg-info/
+build/
+_to_delete/

@@ -95,7 +95,8 @@ export class ApiError extends Error {
   }
 }
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+/** In production the API answers on the same domain, under /api. */
+const BASE: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8000' : '')
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response

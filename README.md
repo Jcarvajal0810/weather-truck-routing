@@ -73,18 +73,18 @@ There is no database because nothing is stored. The API contract is at `/api/sch
 
 **Quotas.** Open-Meteo's free plan allows 600 calls a minute, and each location counts as one. So the heatmap reuses the checkpoints' forecasts, nearby points share one, and a plan never asks for more than 450. On long trips this lowers the weather resolution; the response reports it as `weatherResolutionMi`. If the minute's quota runs out, the API waits for the next minute instead of failing. Routes are cached for 15 minutes and forecasts for 30.
 
-## Deploy to Render
+## Deploy to Vercel
 
-1. Push the repository, then in Render choose **New > Blueprint** and select it. `render.yaml` creates both services.
-2. Set `TOMTOM_API_KEY` and `CORS_ALLOWED_ORIGINS` (the site's URL) on the API, and `VITE_API_URL` (the API's URL) on the site.
-3. Redeploy the site: Vite reads `VITE_API_URL` at build time.
+`vercel.json` publishes both parts as one project with [Vercel Services](https://vercel.com/docs/services): requests under `/api` go to Django and the rest to the static site, on the same domain.
 
-Free instances sleep after 15 idle minutes and take about a minute to wake. The page wakes the API when it opens.
+1. In Vercel choose **Add New > Project** and import this repository.
+2. Add the environment variable `TOMTOM_API_KEY` before the first deployment. The API refuses to start without it.
+3. Deploy, then open `/api/health` to check that it answers `"provider":"live"`.
 
 ## Limits
 
 - Open-Meteo's free plan is for non-commercial use.
 - Departures up to 14 days ahead. Forecasts lose accuracy with distance in time.
-- Cache and rate limits live in one process. Running more than one needs a shared cache such as Redis.
+- Cache and rate limits live in the memory of each server instance. Sharing them needs a store such as Redis.
 - Rate limits identify visitors by proxy headers. Behind a different proxy chain, adjust `NUM_PROXIES`.
 - This is decision support. It does not replace official warnings, road closures or the driver's judgement.
